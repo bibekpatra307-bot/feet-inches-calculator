@@ -1,1 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feet & Inches Calculator</title>
 
+    <!-- ==================== CSS Styles ==================== -->
+    <style>
+        :root {
+            /* Light Mode (Default) */
+            --bg: #f0f2f5;
+            --bg-secondary: #e8eaed;
+            --card-bg: #ffffff;
+            --card-border: #dde1e6;
+            --text-primary: #1a1d23;
+            --text-secondary: #5a5f6b;
+            --text-muted: #8892a0;
+            --accent: #e87a00;
+            --accent-hover: #c96a00;
+            --accent-light: #fff3e6;
+            --accent-glow: rgba(232, 122, 0, 0.25);
+            --btn-secondary-bg: #f5f6f8;
+            --btn-secondary-hover: #e8eaed;
+            --btn-secondary-text: #3a3f4a;
+            --input-bg: #f9fafb;
+            --input-border: #d0d5dd;
+            --input-focus-border: #e87a00;
+            --input-focus-shadow: rgba(232, 122, 0, 0.15);
+            --divider: #e5e7eb;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: 0.2s ease;
+            --transition-slow: 0.35s ease;
+            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --badge-bg: #fef3e6;
+            --badge-text: #c96a00;
+            --history-hover: #f9fafb;
+            --overlay: rgba(0, 0, 0, 0.03);
+            --stripe-color: rgba(232, 122, 0, 0.06);
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            --bg: #14171d;
+            --bg-secondary: #1a1e25;
+            --card-bg: #1e222a;
+            --card-border: #2a2f3a;
+            --text-primary: #e4e6eb;
+            --text-secondary: #b0b5c0;
+            --text-muted: #6b7280;
+            --accent: #f48c2b;
+            --accent-hover: #e87a00;
+            --accent-light: #2a2018;
+            --accent-glow: rgba(244, 140, 43, 0.3);
+            --btn-secondary-bg: #262b35;
+            --btn-secondary-hover: #303640;
+            --btn-secondary-text: #c5c9d2;
+            --input-bg: #1a1e25;
+            --input-border: #353b48;
+            --input-focus-border: #f48c2b;
+            --input-focus-shadow: rgba(244, 140, 43, 0.2);
+            --divider: #2a2f3a;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
+            --badge-bg: #2a2018;
+            --badge-text: #f48c2b;
+            --history-hover: #242830;
+            --overlay: rgba(255, 255, 255, 0.02);
+            --stripe-color: rgba(244, 140, 43, 0.04);
+        }
+
+        /* Smooth theme transition */
+        * {
+            transition: background-color var(--transition-slow),
+                border-color var(--transition-slow),
+                color var(--transition-slow),
+                box-shadow var(--transition-slow);
+        }
+
+        /* Reset & Base */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-image:
+                radial-gradient(ellipse at 20% 10%, var(--stripe-color) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, var(--overlay) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* ==================== Layout ==================== */
+        .app-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        /* ==================== Header ==================== */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #e87a00, #f49e3b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .header-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+        .header-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--btn-secondary-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 30px;
+            padding: 6px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--btn-secondary-text);
+            user-select: none;
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+        .theme-toggle:hover {
+            background: var(--btn-secondary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-toggle:active {
+            transform: scale(0.97);
+        }
+        .theme-icon {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* ==================== Card ==================== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--divider);
+        }
+        .card-header-icon {
+            font-size: 1.4rem;
+        }
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            color: var(--text-primary);
+        }
+        .card-header .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-left: auto;
+        }
+
+        /* ==================== Calculator Main ==================== */
+        .calculator-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .input-group {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .input-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .input-group input {
+            width: 100%;
+            padding: 13px 16px;
+            font-size: 1.1rem;
+            font-family: var(--font-mono);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--transition);
+        }
+        .input-group input:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px var(--input-focus-shadow);
+        }
+        .input-group input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.6;
+            font-family: var(--font-sans);
+            font-weight: 400;
+            letter-spacing: 0;
+            font-size: 0.9rem;
+        }
+        .input-group .input-hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Operation Buttons */
+        .operation-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .op-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--input-border);
+            background: var(--btn-secondary-bg);
+            color: var(--btn-secondary-text);
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            user-select: none;
+            position: relative;
+        }
+        .op-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+        .op-btn:active {
+            transform: scale(0.93);
+            transition: 0.08s ease;
+        }
+        .op-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            font-weight: 800;
+        }
+        .op-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* Result Display */
+        .result-display {
+            background: var(--input-bg);
+            border: 2px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            box-shadow: inset 0 0 20px var(--accent-glow);
+        }
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+            color: var(--accent);
+        }
+        .result-decimal {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        /* Action Buttons */
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            padding: 11px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 0.2px;
+            transition: all var(--transition);
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px var(--accent-glow);
+        }
+        .btn-secondary {
+            background: var(--btn-secondary-bg);
+            color: var(--btn-secondary-text);
+            border: 1px solid var(--card-border);
+        }
+        .btn-secondary:hover {
+            background: var(--btn-secondary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.78rem;
+            border-radius: 20px;
+        }
+        .btn:active {
+            transform: scale(0.95);
+            transition: 0.08s ease;
+        }
+
+        /* ==================== History ==================== */
+        .history-list {
+            list-style: none;
+            max-height: 280px;
+            overflow-y: auto;
+            border-radius: var(--radius-sm);
+            scrollbar-width: thin;
+            scrollbar-color: var(--text-muted) transparent;
+        }
+        .history-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .history-list::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 10px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 10px;
+            opacity: 0.5;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            cursor: default;
+            transition: background var(--transition);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .history-item:hover {
+            background: var(--history-hover);
+        }
+        .history-expression {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .history-equals {
+            color: var(--text-muted);
+            font-weight: 700;
+            margin: 0 4px;
+        }
+        .history-result {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* ==================== Conversion Tools ==================== */
+        .conversion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 600px) {
+            .conversion-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .conversion-box {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+        }
+        .conversion-box label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 8px;
+        }
+        .conversion-box input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-family: var(--font-mono);
+            text-align: center;
+            background: var(--card-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--transition);
+        }
+        .conversion-box input:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px var(--input-focus-shadow);
+        }
+        .conversion-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .conversion-result {
+            margin-top: 8px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-family: var(--font-mono);
+            min-height: 24px;
+        }
+
+        /* ==================== Total Length Calculator ==================== */
+        .total-length-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            resize: vertical;
+            outline: none;
+            transition: all var(--transition);
+            line-height: 1.7;
+        }
+        .total-length-textarea:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px var(--input-focus-shadow);
+        }
+        .total-length-textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.6;
+            font-family: var(--font-sans);
+        }
+        .total-result {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            color: var(--accent);
+            text-align: center;
+            padding: 10px;
+            min-height: 40px;
+        }
+
+        /* ==================== Toast Notification ==================== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e222a;
+            color: #e4e6eb;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--accent);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        body.dark-mode .toast {
+            background: #2a2f3a;
+            color: #fff;
+        }
+
+        /* ==================== Responsive ==================== */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 12px 10px 30px;
+            }
+            .app-header {
+                padding: 12px 14px;
+                gap: 8px;
+            }
+            .header-title {
+                font-size: 1.15rem;
+            }
+            .card {
+                padding: 16px 14px;
+                border-radius: var(--radius-md);
+            }
+            .input-row {
+                gap: 8px;
+            }
+            .input-group {
+                min-width: 130px;
+            }
+            .input-group input {
+                font-size: 1rem;
+                padding: 11px 12px;
+            }
+            .op-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.1rem;
+            }
+            .result-value {
+                font-size: 1.4rem;
+            }
+            .btn {
+                padding: 9px 16px;
+                font-size: 0.82rem;
+            }
+            .history-item {
+                font-size: 0.78rem;
+                padding: 8px 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .input-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .input-group {
+                min-width: 100%;
+            }
+            .operation-row {
+                gap: 6px;
+            }
+            .op-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+                border-radius: 40%;
+            }
+            .action-row {
+                gap: 6px;
+            }
+            .btn {
+                padding: 8px 13px;
+                font-size: 0.76rem;
+                border-radius: 24px;
+            }
+            .conversion-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== Animations ==================== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .card {
+            animation: fadeInUp 0.4s ease forwards;
+        }
+        .card:nth-child(2) {
+            animation-delay: 0.05s;
+        }
+        .card:nth-child(3) {
+            animation-delay: 0.1s;
+        }
+        .card:nth-child(4) {
+            animation-delay: 0.15s;
+        }
+        .card:nth-child(5) {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 var(--accent-glow);
+            }
+            50% {
+                box-shadow: 0 0 0 12px transparent;
+            }
+        }
+        .result-display.has-result {
+            animation: pulse 2s ease-in-out 1;
+        }
+
+        /* Error shake */
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            50% {
+                transform: translateX(6px);
+            }
+            75% {
+                transform: translateX(-4px);
+            }
+        }
+        .shake {
+            animation: shake 0.4s ease;
+        }
+        .input-error {
+            border-color: #e74c3c !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2) !important;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 2px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== App Container ==================== -->
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="header-icon">📐</div>
+                <div>
+                    <div class="header-title">Feet &amp; Inches Calculator</div>
+                    <div class="header-subtitle">Construction · Engineering · Carpentry</div>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle dark mode">
+                <span class="theme-icon">🌙</span> Dark Mode
+            </button>
+        </header>
+
+        <!-- Main Calculator Card -->
+        <section class="card" id="mainCalculator">
+            <div class="card-header">
+                <span class="card-header-icon">🧮</span>
+                <h2>Calculator</h2>
+                <span class="badge">Auto‑Normalize</span>
+            </div>
+            <div class="calculator-grid">
+                <!-- Input Row -->
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="input1">Measurement 1</label>
+                        <input type="text" id="input1" placeholder="e.g. 5'10&quot;" autocomplete="off" inputmode="text">
+                        <span class="input-hint">Format: X'Y&quot; (e.g., 5'10&quot;, 8'12&quot;, 12'6&quot;)</span>
+                        <span class="error-message" id="error1"></span>
+                    </div>
+                    <div class="input-group">
+                        <label for="input2">Measurement 2 <small style="font-weight:400;">(or number for ×/÷)</small></label>
+                        <input type="text" id="input2" placeholder="e.g. 3'6&quot; or 2.5" autocomplete="off" inputmode="text">
+                        <span class="input-hint">Measurement or scalar number</span>
+                        <span class="error-message" id="error2"></span>
+                    </div>
+                </div>
+
+                <!-- Operation Buttons -->
+                <div class="operation-row" id="operationGroup">
+                    <button class="op-btn active" data-op="add" title="Addition" aria-label="Add">+</button>
+                    <button class="op-btn" data-op="subtract" title="Subtraction" aria-label="Subtract">−</button>
+                    <button class="op-btn" data-op="multiply" title="Multiplication" aria-label="Multiply">×</button>
+                    <button class="op-btn" data-op="divide" title="Division" aria-label="Divide">÷</button>
+                </div>
+                <div style="text-align:center;">
+                    <span class="op-label" id="opDescription">Addition: Measurement + Measurement</span>
+                </div>
+
+                <!-- Result Display -->
+                <div class="result-display" id="resultDisplay">
+                    <span class="result-label">Result:</span>
+                    <span class="result-value" id="resultValue">—</span>
+                    <span class="result-decimal" id="resultDecimal"></span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-row">
+                    <button class="btn btn-primary" id="btnCalculate" title="Calculate">⚡ Calculate</button>
+                    <button class="btn btn-secondary" id="btnCopy" title="Copy result to clipboard">📋 Copy</button>
+                    <button class="btn btn-secondary" id="btnUseResult" title="Use result as Measurement 1">🔄 Use Result</button>
+                    <button class="btn btn-secondary" id="btnClear" title="Clear all inputs and result">🗑️ Clear</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculation History Card -->
+        <section class="card" id="historyCard">
+            <div class="card-header">
+                <span class="card-header-icon">📜</span>
+                <h2>Calculation History</h2>
+                <span class="badge" id="historyCount">0</span>
+                <button class="btn btn-sm btn-secondary" id="btnClearHistory" style="margin-left:8px;">Clear History</button>
+            </div>
+            <ul class="history-list" id="historyList">
+                <li class="history-empty">No calculations yet. Start by entering measurements above.</li>
+            </ul>
+        </section>
+
+        <!-- Conversion Tools Card -->
+        <section class="card" id="conversionCard">
+            <div class="card-header">
+                <span class="card-header-icon">🔄</span>
+                <h2>Conversion Tools</h2>
+                <span class="badge">Bidirectional</span>
+            </div>
+            <div class="conversion-grid">
+                <!-- Feet & Inches → Decimal Feet -->
+                <div class="conversion-box">
+                    <label>Feet &amp; Inches → Decimal Feet</label>
+                    <input type="text" id="convFtIn" placeholder="e.g. 5'6&quot;" autocomplete="off">
+                    <div class="conversion-result" id="convFtInResult">—</div>
+                </div>
+                <!-- Decimal Feet → Feet & Inches -->
+                <div class="conversion-box">
+                    <label>Decimal Feet → Feet &amp; Inches</label>
+                    <input type="text" id="convDecimal" placeholder="e.g. 5.5" autocomplete="off" inputmode="decimal">
+                    <div class="conversion-result" id="convDecimalResult">—</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Total Length Calculator Card -->
+        <section class="card" id="totalLengthCard">
+            <div class="card-header">
+                <span class="card-header-icon">📏</span>
+                <h2>Total Length Calculator</h2>
+                <span class="badge">Sum Multiple</span>
+            </div>
+            <label style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">
+                Enter measurements — one per line
+            </label>
+            <textarea class="total-length-textarea" id="totalLengthInput"
+        placeholder="5'10&quot;&#10;8'12&quot;&#10;12'6&quot;&#10;3'4&quot;"
+        rows="5"></textarea>
+        <button class="btn btn-primary" id="btnTotalSum" style="margin-top:10px;">➕ Calculate Total</button>
+        <div class="total-result" id="totalResult">—</div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="text-align:center;padding:16px;color:var(--text-muted);font-size:0.75rem;">
+        Feet &amp; Inches Calculator · All calculations performed client-side · No data stored
+    </footer>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+    (function() {
+        // ==================== DOM References ====================
+        const input1 = document.getElementById('input1');
+        const input2 = document.getElementById('input2');
+        const error1 = document.getElementById('error1');
+        const error2 = document.getElementById('error2');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const resultValue = document.getElementById('resultValue');
+        const resultDecimal = document.getElementById('resultDecimal');
+        const opDescription = document.getElementById('opDescription');
+        const historyList = document.getElementById('historyList');
+        const historyCount = document.getElementById('historyCount');
+        const toast = document.getElementById('toast');
+        const themeToggle = document.getElementById('themeToggle');
+        const operationGroup = document.getElementById('operationGroup');
+        const convFtIn = document.getElementById('convFtIn');
+        const convFtInResult = document.getElementById('convFtInResult');
+        const convDecimal = document.getElementById('convDecimal');
+        const convDecimalResult = document.getElementById('convDecimalResult');
+        const totalLengthInput = document.getElementById('totalLengthInput');
+        const totalResult = document.getElementById('totalResult');
+
+        // ==================== State ====================
+        let currentOperation = 'add'; // 'add' | 'subtract' | 'multiply' | 'divide'
+        let lastResultTotalInches = null; // Stores the last computed result in total inches
+        let calculationHistory = []; // Array of { expression, resultDisplay, timestamp }
+
+        // Load history from localStorage
+        try {
+            const saved = localStorage.getItem('ftInCalc_history');
+            if (saved) {
+                calculationHistory = JSON.parse(saved);
+            }
+        } catch (e) {
+            calculationHistory = [];
+        }
+
+        // Load theme preference
+        const savedTheme = localStorage.getItem('ftInCalc_theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.querySelector('.theme-icon').textContent = '☀️';
+            themeToggle.childNodes[1].textContent = ' Light Mode';
+        }
+
+        // ==================== Utility Functions ====================
+
+        /**
+         * Parse a measurement string into total inches.
+         * Accepts formats: X'Y", X' Y", X', Y", or plain numbers.
+         * Normalizes internally (e.g., 8'12" becomes 108 inches).
+         * Returns { totalInches: number, feet: number, inches: number, isMeasurement: boolean } or null on failure.
+         */
+        function parseMeasurement(raw) {
+            if (typeof raw !== 'string') return null;
+            const trimmed = raw.trim();
+            if (trimmed === '') return null;
+
+            // Try to match measurement format: optional negative, feet, optional inches
+            // Pattern: (-?) (digits) ' (digits) "?  OR  (-?) (digits) '  OR  (-?) (digits) "?
+            const fullPattern = /^(-?\d+)\s*'\s*(\d+(?:\.\d+)?)\s*"?\s*$/;
+            const feetOnlyPattern = /^(-?\d+)\s*'\s*$/;
+            const inchesOnlyPattern = /^(-?\d+(?:\.\d+)?)\s*"\s*$/;
+            const plainNumberPattern = /^(-?\d+(?:\.\d+)?)\s*$/;
+
+            let feet = 0;
+            let inches = 0;
+            let isMeasurement = false;
+
+            const fullMatch = trimmed.match(fullPattern);
+            const feetMatch = trimmed.match(feetOnlyPattern);
+            const inchesMatch = trimmed.match(inchesOnlyPattern);
+            const plainMatch = trimmed.match(plainNumberPattern);
+
+            if (fullMatch) {
+                feet = parseInt(fullMatch[1], 10);
+                inches = parseFloat(fullMatch[2]);
+                isMeasurement = true;
+            } else if (feetMatch) {
+                feet = parseInt(feetMatch[1], 10);
+                inches = 0;
+                isMeasurement = true;
+            } else if (inchesMatch) {
+                feet = 0;
+                inches = parseFloat(inchesMatch[1]);
+                isMeasurement = true;
+            } else if (plainMatch) {
+                // Plain number — treat as scalar, not a measurement
+                return {
+                    totalInches: parseFloat(plainMatch[1]),
+                    feet: 0,
+                    inches: parseFloat(plainMatch[1]),
+                    isMeasurement: false,
+                    isScalar: true,
+                };
+            } else {
+                return null; // Invalid format
+            }
+
+            // Handle negative values properly
+            const sign = (feet < 0 || (feet === 0 && inches < 0)) ? -1 : 1;
+            const absFeet = Math.abs(feet);
+            const absInches = Math.abs(inches);
+
+            // Normalize: carry excess inches to feet
+            const totalAbsInches = absFeet * 12 + absInches;
+            const normalizedTotalInches = sign * totalAbsInches;
+            const normalizedFeet = Math.trunc(normalizedTotalInches / 12);
+            const normalizedInches = Math.abs(normalizedTotalInches % 12);
+
+            // Round inches to reasonable precision
+            const roundedInches = Math.round(normalizedInches * 1000) / 1000;
+
+            return {
+                totalInches: normalizedTotalInches,
+                feet: normalizedFeet,
+                inches: roundedInches,
+                isMeasurement: true,
+                isScalar: false,
+            };
+        }
+
+        /**
+         * Convert total inches to a display string in X'Y" format.
+         */
+        function formatFeetInches(totalInches) {
+            if (totalInches === null || totalInches === undefined || isNaN(totalInches)) return '—';
+            const rounded = Math.round(totalInches * 1000) / 1000;
+            const feet = Math.trunc(rounded / 12);
+            let inches = Math.abs(rounded % 12);
+            // Handle floating point near-integer cases
+            inches = Math.round(inches * 1000) / 1000;
+            // If inches round to 12, carry over
+            if (inches >= 11.999) {
+                return formatFeetInches(rounded + (12 - inches));
+            }
+            const inchDisplay = (inches % 1 === 0) ? Math.round(inches).toString() : inches.toFixed(2);
+            return `${feet}'${inchDisplay}"`;
+        }
+
+        /**
+         * Convert total inches to decimal feet.
+         */
+        function toDecimalFeet(totalInches) {
+            if (totalInches === null || totalInches === undefined || isNaN(totalInches)) return null;
+            return totalInches / 12;
+        }
+
+        /**
+         * Convert decimal feet to total inches.
+         */
+        function fromDecimalFeet(decimalFeet) {
+            if (decimalFeet === null || decimalFeet === undefined || isNaN(decimalFeet)) return null;
+            return decimalFeet * 12;
+        }
+
+        // ==================== Toast Notification ====================
+        let toastTimeout;
+
+        function showToast(message, duration = 2000) {
+            clearTimeout(toastTimeout);
+            toast.textContent = message;
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // ==================== Error Display ====================
+        function clearErrors() {
+            error1.textContent = '';
+            error2.textContent = '';
+            input1.classList.remove('input-error', 'shake');
+            input2.classList.remove('input-error', 'shake');
+        }
+
+        function showError(element, errorEl, message) {
+            errorEl.textContent = message;
+            element.classList.add('input-error', 'shake');
+            setTimeout(() => element.classList.remove('shake'), 400);
+        }
+
+        // ==================== Calculation Logic ====================
+        function performCalculation() {
+            clearErrors();
+            const raw1 = input1.value;
+            const raw2 = input2.value;
+            const parsed1 = parseMeasurement(raw1);
+            const parsed2 = parseMeasurement(raw2);
+
+            // Validate input 1
+            if (!parsed1) {
+                showError(input1, error1, 'Please enter a valid measurement (e.g., 5\'10")');
+                return null;
+            }
+            if (!parsed1.isMeasurement && (currentOperation === 'add' || currentOperation === 'subtract')) {
+                showError(input1, error1, 'Measurement required for addition/subtraction');
+                return null;
+            }
+
+            // Validate input 2
+            if (!parsed2) {
+                showError(input2, error2, 'Please enter a valid measurement or number');
+                return null;
+            }
+            if (!parsed2.isMeasurement && (currentOperation === 'add' || currentOperation === 'subtract')) {
+                showError(input2, error2, 'Measurement required for addition/subtraction. Use × or ÷ for scalar.');
+                return null;
+            }
+
+            let resultTotalInches;
+            let expressionSymbol;
+            const display1 = parsed1.isMeasurement ? formatFeetInches(parsed1.totalInches) :
+                parsed1.totalInches.toString();
+            const display2 = parsed2.isMeasurement ? formatFeetInches(parsed2.totalInches) :
+                parsed2.totalInches.toString();
+
+            switch (currentOperation) {
+                case 'add':
+                    resultTotalInches = parsed1.totalInches + parsed2.totalInches;
+                    expressionSymbol = '+';
+                    break;
+                case 'subtract':
+                    resultTotalInches = parsed1.totalInches - parsed2.totalInches;
+                    expressionSymbol = '−';
+                    break;
+                case 'multiply':
+                    // If second input is a measurement, multiply total inches; otherwise scalar multiply
+                    resultTotalInches = parsed1.totalInches * parsed2.totalInches;
+                    expressionSymbol = '×';
+                    break;
+                case 'divide':
+                    if (parsed2.totalInches === 0) {
+                        showError(input2, error2, 'Cannot divide by zero');
+                        return null;
+                    }
+                    resultTotalInches = parsed1.totalInches / parsed2.totalInches;
+                    expressionSymbol = '÷';
+                    break;
+                default:
+                    return null;
+            }
+
+            // For division where both are measurements, result is a ratio (scalar), not a measurement
+            const resultIsMeasurement = !(currentOperation === 'divide' && parsed1.isMeasurement && parsed2
+                .isMeasurement);
+
+            const resultDisplayStr = resultIsMeasurement ? formatFeetInches(resultTotalInches) :
+                resultTotalInches.toFixed(4);
+            const decimalFeet = resultIsMeasurement ? toDecimalFeet(resultTotalInches) : null;
+
+            return {
+                totalInches: resultTotalInches,
+                display: resultDisplayStr,
+                decimalFeet: decimalFeet,
+                isMeasurement: resultIsMeasurement,
+                expression: `${display1} ${expressionSymbol} ${display2}`,
+                timestamp: new Date().toISOString(),
+            };
+        }
+
+        function updateResultDisplay(result) {
+            if (!result) {
+                resultValue.textContent = '—';
+                resultDecimal.textContent = '';
+                resultDisplay.classList.remove('has-result');
+                lastResultTotalInches = null;
+                return;
+            }
+            resultValue.textContent = result.display;
+            if (result.isMeasurement && result.decimalFeet !== null) {
+                const df = result.decimalFeet;
+                const dfRounded = Math.round(df * 10000) / 10000;
+                resultDecimal.textContent = `(${dfRounded} decimal ft)`;
+            } else {
+                resultDecimal.textContent = '(scalar / ratio)';
+            }
+            resultDisplay.classList.add('has-result');
+            lastResultTotalInches = result.isMeasurement ? result.totalInches : null;
+        }
+
+        function addToHistory(result) {
+            if (!result) return;
+            calculationHistory.unshift({
+                expression: result.expression,
+                resultDisplay: result.display,
+                isMeasurement: result.isMeasurement,
+                timestamp: result.timestamp,
+            });
+            // Keep max 50 entries
+            if (calculationHistory.length > 50) {
+                calculationHistory = calculationHistory.slice(0, 50);
+            }
+            saveHistory();
+            renderHistory();
+        }
+
+        function saveHistory() {
+            try {
+                localStorage.setItem('ftInCalc_history', JSON.stringify(calculationHistory));
+            } catch (e) {
+                // localStorage full or unavailable
+            }
+        }
+
+        function renderHistory() {
+            historyCount.textContent = calculationHistory.length;
+            if (calculationHistory.length === 0) {
+                historyList.innerHTML = '<li class="history-empty">No calculations yet. Start by entering measurements above.</li>';
+                return;
+            }
+            historyList.innerHTML = calculationHistory.map(item => {
+                const resultClass = item.isMeasurement ? 'history-result' : 'history-result';
+                const resultLabel = item.isMeasurement ? item.resultDisplay : item.resultDisplay;
+                return `
+                        <li class="history-item">
+                            <span class="history-expression">${escapeHTML(item.expression)}</span>
+                            <span class="history-equals">=</span>
+                            <span class="${resultClass}">${escapeHTML(resultLabel)}</span>
+                        </li>
+                    `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==================== Event Handlers ====================
+        function handleCalculate() {
+            const result = performCalculation();
+            if (result) {
+                updateResultDisplay(result);
+                addToHistory(result);
+                showToast('✅ Calculation complete');
+            } else {
+                updateResultDisplay(null);
+            }
+        }
+
+        function handleCopy() {
+            const text = resultValue.textContent;
+            if (!text || text === '—') {
+                showToast('⚠️ No result to copy');
+                return;
+            }
+            const copyText = resultDecimal.textContent ?
+                `${text} ${resultDecimal.textContent.replace(/[()]/g, '')}` :
+                text;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(copyText).then(() => {
+                    showToast('📋 Copied: ' + copyText);
+                }).catch(() => {
+                    fallbackCopy(copyText);
+                });
+            } else {
+                fallbackCopy(copyText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 Copied: ' + text);
+            } catch (e) {
+                showToast('⚠️ Copy failed. Please copy manually.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function handleUseResult() {
+            if (lastResultTotalInches === null) {
+                showToast('⚠️ No result to reuse');
+                return;
+            }
+            const formatted = formatFeetInches(lastResultTotalInches);
+            input1.value = formatted;
+            input2.value = '';
+            clearErrors();
+            updateResultDisplay(null);
+            showToast('🔄 Result set as Measurement 1');
+        }
+
+        function handleClear() {
+            input1.value = '';
+            input2.value = '';
+            clearErrors();
+            updateResultDisplay(null);
+            lastResultTotalInches = null;
+            showToast('🗑️ Cleared');
+        }
+
+        function handleClearHistory() {
+            calculationHistory = [];
+            saveHistory();
+            renderHistory();
+            showToast('🗑️ History cleared');
+        }
+
+        function handleOperationChange(op) {
+            currentOperation = op;
+            // Update active button
+            document.querySelectorAll('.op-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.op === op);
+            });
+            // Update description
+            const descriptions = {
+                add: 'Addition: Measurement + Measurement',
+                subtract: 'Subtraction: Measurement − Measurement',
+                multiply: 'Multiplication: Measurement × Scalar (or Measurement)',
+                divide: 'Division: Measurement ÷ Scalar (or Measurement → ratio)',
+            };
+            opDescription.textContent = descriptions[op] || '';
+            // Clear previous result since operation changed
+            updateResultDisplay(null);
+            lastResultTotalInches = null;
+        }
+
+        function handleThemeToggle() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            if (isDark) {
+                themeToggle.querySelector('.theme-icon').textContent = '☀️';
+                themeToggle.childNodes[1].textContent = ' Light Mode';
+                localStorage.setItem('ftInCalc_theme', 'dark');
+            } else {
+                themeToggle.querySelector('.theme-icon').textContent = '🌙';
+                themeToggle.childNodes[1].textContent = ' Dark Mode';
+                localStorage.setItem('ftInCalc_theme', 'light');
+            }
+        }
+
+        // ==================== Conversion Tools Handlers ====================
+        function handleConvFtIn() {
+            const raw = convFtIn.value;
+            if (!raw.trim()) {
+                convFtInResult.textContent = '—';
+                return;
+            }
+            const parsed = parseMeasurement(raw);
+            if (!parsed || !parsed.isMeasurement) {
+                convFtInResult.textContent = 'Invalid format';
+                convFtInResult.style.color = '#e74c3c';
+                return;
+            }
+            const decimalFeet = toDecimalFeet(parsed.totalInches);
+            const rounded = Math.round(decimalFeet * 10000) / 10000;
+            convFtInResult.textContent = `${rounded} ft`;
+            convFtInResult.style.color = '';
+        }
+
+        function handleConvDecimal() {
+            const raw = convDecimal.value;
+            if (!raw.trim()) {
+                convDecimalResult.textContent = '—';
+                return;
+            }
+            const num = parseFloat(raw);
+            if (isNaN(num)) {
+                convDecimalResult.textContent = 'Invalid number';
+                convDecimalResult.style.color = '#e74c3c';
+                return;
+            }
+            const totalInches = fromDecimalFeet(num);
+            const formatted = formatFeetInches(totalInches);
+            convDecimalResult.textContent = formatted;
+            convDecimalResult.style.color = '';
+        }
+
+        // ==================== Total Length Calculator Handler ====================
+        function handleTotalSum() {
+            const raw = totalLengthInput.value;
+            if (!raw.trim()) {
+                totalResult.textContent = '—';
+                showToast('⚠️ Please enter at least one measurement');
+                return;
+            }
+            const lines = raw.split(/[\n\r]+/).filter(line => line.trim() !== '');
+            let grandTotal = 0;
+            const parsedLines = [];
+            let hasError = false;
+
+            for (const line of lines) {
+                const parsed = parseMeasurement(line.trim());
+                if (!parsed || !parsed.isMeasurement) {
+                    parsedLines.push({ line: line.trim(), error: true });
+                    hasError = true;
+                } else {
+                    parsedLines.push({ line: line.trim(), totalInches: parsed.totalInches, error: false });
+                    grandTotal += parsed.totalInches;
+                }
+            }
+
+            if (hasError) {
+                const badLines = parsedLines.filter(p => p.error).map(p => `"${p.line}"`).join(', ');
+                totalResult.textContent = `Error: Invalid format in: ${badLines}`;
+                totalResult.style.color = '#e74c3c';
+                showToast('⚠️ Some measurements are invalid');
+                return;
+            }
+
+            const formatted = formatFeetInches(grandTotal);
+            const df = toDecimalFeet(grandTotal);
+            const dfRounded = Math.round(df * 10000) / 10000;
+            totalResult.textContent = `${formatted} (${dfRounded} decimal ft)`;
+            totalResult.style.color = '';
+            showToast(`✅ Total: ${formatted}`);
+        }
+
+        // ==================== Auto-Calculation on Input ====================
+        let autoCalcTimeout;
+
+        function debouncedAutoCalc() {
+            clearTimeout(autoCalcTimeout);
+            autoCalcTimeout = setTimeout(() => {
+                const raw1 = input1.value.trim();
+                const raw2 = input2.value.trim();
+                if (raw1 && raw2) {
+                    const result = performCalculation();
+                    if (result) {
+                        updateResultDisplay(result);
+                        // Don't auto-add to history; only add on explicit Calculate click
+                    }
+                }
+            }, 400);
+        }
+
+        // ==================== Event Listeners ====================
+        input1.addEventListener('input', () => {
+            clearErrors();
+            debouncedAutoCalc();
+        });
+        input2.addEventListener('input', () => {
+            clearErrors();
+            debouncedAutoCalc();
+        });
+        input1.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleCalculate();
+        });
+        input2.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleCalculate();
+        });
+
+        operationGroup.addEventListener('click', (e) => {
+            const btn = e.target.closest('.op-btn');
+            if (!btn) return;
+            handleOperationChange(btn.dataset.op);
+            debouncedAutoCalc();
+        });
+
+        document.getElementById('btnCalculate').addEventListener('click', handleCalculate);
+        document.getElementById('btnCopy').addEventListener('click', handleCopy);
+        document.getElementById('btnUseResult').addEventListener('click', handleUseResult);
+        document.getElementById('btnClear').addEventListener('click', handleClear);
+        document.getElementById('btnClearHistory').addEventListener('click', handleClearHistory);
+        themeToggle.addEventListener('click', handleThemeToggle);
+
+        convFtIn.addEventListener('input', handleConvFtIn);
+        convDecimal.addEventListener('input', handleConvDecimal);
+        document.getElementById('btnTotalSum').addEventListener('click', handleTotalSum);
+
+        // Also trigger total sum on Ctrl+Enter in the textarea
+        totalLengthInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                handleTotalSum();
+            }
+        });
+
+        // ==================== Initialize ====================
+        function init() {
+            renderHistory();
+            handleOperationChange('add');
+            updateResultDisplay(null);
+            // Set placeholder example in total length textarea
+            totalLengthInput.value = '';
+            totalResult.textContent = '—';
+            convFtInResult.textContent = '—';
+            convDecimalResult.textContent = '—';
+            // Focus first input
+            input1.focus();
+        }
+
+        init();
+
+        // ==================== Keyboard Shortcuts ====================
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+Enter or Cmd+Enter to calculate from anywhere
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (document.activeElement === totalLengthInput) return; // handled separately
+                e.preventDefault();
+                handleCalculate();
+            }
+            // Escape to clear
+            if (e.key === 'Escape' && document.activeElement && (
+                    document.activeElement === input1 ||
+                    document.activeElement === input2
+                )) {
+                handleClear();
+            }
+        });
+
+        console.log('📐 Feet & Inches Calculator initialized successfully.');
+        console.log('   Supported formats: 5\'10", 8\'12", 12\'6", 5\', 10"');
+        console.log('   Operations: +, −, ×, ÷');
+        console.log('   Auto-normalization: 12" = 1\' | 24" = 2\'');
+        console.log('   Shortcuts: Enter = Calculate | Esc = Clear | Ctrl+Enter = Calculate');
+        console.log('   Theme:', savedTheme || 'light');
+    })();
+</script>
+</body>
+</html>
